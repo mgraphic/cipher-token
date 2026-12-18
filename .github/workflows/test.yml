@@ -29,5 +29,10 @@ jobs:
         run: npm run test
       - name: E2E Test
         run: npm run e2e
+      - name: Setup Node.js for build
+        if: matrix.version == 18 || matrix.version == 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Build Test
         run: npm run build:raw
