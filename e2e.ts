@@ -1,8 +1,12 @@
+import { strict as assert } from 'node:assert';
 import {
+  generateHybridKeyPair,
   generateRandomString,
   getCipherToken,
   getDecipherToken,
-} from './src/functions';
+  hybridTokenize,
+  hybridUntokenize,
+} from './src';
 
 const cformatReset = '\x1b[0m';
 const cformatTitle = `\x1b[45m%s${cformatReset}`;
@@ -13,11 +17,33 @@ const cformatComment = `\x1b[90m%s${cformatReset}`;
 const e2e = async () => {
   console.log(cformatDescription, 'START E2E\n');
 
+  // Hybrid public-key encryption:
+  await (async () => {
+    console.log(
+      cformatTitle,
+      'Encryption and decryption using a hybrid key pair:',
+    );
+    const plaintext = 'Secret Text encrypted with a hybrid key pair';
+    const { publicKey, privateKey } = await generateHybridKeyPair();
+
+    console.log(cformatComment, '## Encrypted Text');
+    const token = await hybridTokenize(plaintext, publicKey);
+    assert.match(token, /^ct-hybrid-v1\./);
+    console.log(cformatResult, 'Token', ': ', token);
+
+    console.log(cformatComment, '## Decrypted Text');
+    const decrypted = await hybridUntokenize(token, privateKey);
+    assert.equal(decrypted, plaintext);
+    console.log(cformatResult, 'Decrypted', ': ', decrypted);
+
+    console.log('');
+  })();
+
   // Key by string:
   await (async () => {
     console.log(
       cformatTitle,
-      'Encryption & decryption of the string "Secret Text encrypted by a string key" by using a secret key from a string value:'
+      'Encryption & decryption of the string "Secret Text encrypted by a string key" by using a secret key from a string value:',
     );
 
     //   Encrypt:
@@ -41,7 +67,7 @@ const e2e = async () => {
   await (async () => {
     console.log(
       cformatTitle,
-      'Encryption & decryption of the string "Secret Text encrypted by a file key" by using a secret key from a file:'
+      'Encryption & decryption of the string "Secret Text encrypted by a file key" by using a secret key from a file:',
     );
 
     //   Encrypt:
@@ -65,7 +91,7 @@ const e2e = async () => {
   await (async () => {
     console.log(
       cformatTitle,
-      'Encryption & decryption of the string "Secret Text encrypted by a buffer key" by using a secret key from a buffer:'
+      'Encryption & decryption of the string "Secret Text encrypted by a buffer key" by using a secret key from a buffer:',
     );
 
     //   Encrypt:
@@ -89,7 +115,7 @@ const e2e = async () => {
   await (async () => {
     console.log(
       cformatTitle,
-      'Encryption & decryption of the string "Secret Text encrypted by a random bytes key" by using a secret key from a random bytes:'
+      'Encryption & decryption of the string "Secret Text encrypted by a random bytes key" by using a secret key from a random bytes:',
     );
 
     //   Encrypt:
@@ -98,7 +124,7 @@ const e2e = async () => {
     const cipherToken = getCipherToken();
     cipherToken.keyFromString(key);
     const token = cipherToken.tokenize(
-      'Secret Text encrypted by a random bytes key'
+      'Secret Text encrypted by a random bytes key',
     );
     console.log(cformatResult, 'Token', ': ', token);
 
@@ -116,7 +142,7 @@ const e2e = async () => {
   await (async () => {
     console.log(
       cformatTitle,
-      'Encryption & decryption of the string "Secret Text encrypted by a combo key" by using a secret key from a filem buffer, and string value:'
+      'Encryption & decryption of the string "Secret Text encrypted by a combo key" by using a secret key from a filem buffer, and string value:',
     );
 
     //   Encrypt:

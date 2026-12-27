@@ -8,7 +8,7 @@
 
 > **getDecipherToken**(`newConfig?`): [`DecipherToken`](../classes/DecipherToken.md)
 
-Defined in: [functions.ts:20](https://github.com/mgraphic/cipher-token/blob/2f4dfcb531fd02694f60801c83da26160ecba2a4/src/functions.ts#L20)
+Defined in: [functions.ts:20](https://github.com/mgraphic/cipher-token/blob/0f0cd01f9ae02fe9e751455b3365b229d60abae9/src/functions.ts#L20)
 
 Get decipher token class
 

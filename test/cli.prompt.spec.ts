@@ -1,3 +1,8 @@
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+
 const mockInquirerInput = jest.fn();
 const mockInquirerPassword = jest.fn();
 const mockInquirerSelect = jest.fn();
@@ -9,12 +14,66 @@ jest.mock('@inquirer/prompts', () => ({
 }));
 
 import { runPrompt } from '../src/cli/prompt';
+import { generateHybridKeyPair } from '../src/hybrid';
 
 describe('@mgraphic/cipher-token CLI', () => {
   describe('prompt.ts', () => {
     describe('runPrompt()', () => {
       afterEach(() => {
         jest.clearAllMocks();
+      });
+
+      it('generates hybrid key files by default', async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'cipher-token-prompt-'));
+        const publicKey = join(directory, 'public.key');
+        const privateKey = join(directory, 'private.key');
+        try {
+          mockInquirerSelect.mockImplementation(async () => 'generate');
+          mockInquirerInput
+            .mockImplementationOnce(async () => publicKey)
+            .mockImplementationOnce(async () => privateKey);
+          const spy = jest
+            .spyOn(console, 'log')
+            .mockImplementationOnce(jest.fn());
+          await runPrompt({});
+          expect(readFileSync(publicKey, 'utf8').trim()).not.toBe('');
+          expect(readFileSync(privateKey, 'utf8').trim()).not.toBe('');
+          expect(spy.mock.calls[0][0]).toContain(publicKey);
+        } finally {
+          rmSync(directory, { recursive: true, force: true });
+        }
+      });
+
+      it('encrypts and decrypts with hybrid key files in the prompt', async () => {
+        const directory = mkdtempSync(join(tmpdir(), 'cipher-token-prompt-'));
+        const publicKey = join(directory, 'public.key');
+        const privateKey = join(directory, 'private.key');
+        try {
+          const keys = await generateHybridKeyPair();
+          writeFileSync(publicKey, keys.publicKey);
+          writeFileSync(privateKey, keys.privateKey);
+          const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+          try {
+            mockInquirerSelect.mockImplementationOnce(async () => 'tokenize');
+            mockInquirerInput
+              .mockImplementationOnce(async () => publicKey)
+              .mockImplementationOnce(async () => 'prompt secret');
+            await runPrompt({});
+            const token = log.mock.calls[0][0] as string;
+            expect(token).toMatch(/^ct-hybrid-v1\./);
+
+            mockInquirerSelect.mockImplementationOnce(async () => 'untokenize');
+            mockInquirerInput
+              .mockImplementationOnce(async () => privateKey)
+              .mockImplementationOnce(async () => token);
+            await runPrompt({});
+            expect(log.mock.calls[1][0]).toBe('prompt secret');
+          } finally {
+            log.mockRestore();
+          }
+        } finally {
+          rmSync(directory, { recursive: true, force: true });
+        }
       });
 
       it('should generate a random 32 bit string', async () => {
@@ -24,7 +83,7 @@ describe('@mgraphic/cipher-token CLI', () => {
           .spyOn(console, 'log')
           .mockImplementationOnce(jest.fn());
 
-        await runPrompt({});
+        await runPrompt({ mode: 'symmetric' });
 
         expect(mockInquirerSelect).toHaveBeenCalledTimes(1);
         expect(spy).toHaveBeenCalledWith(expect.any(String));
@@ -38,7 +97,7 @@ describe('@mgraphic/cipher-token CLI', () => {
           .spyOn(console, 'log')
           .mockImplementationOnce(jest.fn());
 
-        await runPrompt({ byteSize: 8 });
+        await runPrompt({ mode: 'symmetric', byteSize: 8 });
 
         expect(mockInquirerSelect).toHaveBeenCalledTimes(1);
         expect(spy).toHaveBeenCalledWith(expect.any(String));
@@ -56,7 +115,7 @@ describe('@mgraphic/cipher-token CLI', () => {
           .spyOn(console, 'log')
           .mockImplementationOnce(jest.fn());
 
-        await runPrompt({});
+        await runPrompt({ mode: 'symmetric' });
 
         expect(mockInquirerSelect).toHaveBeenCalledTimes(1);
         expect(mockInquirerPassword).toHaveBeenCalledTimes(1);
@@ -81,7 +140,7 @@ describe('@mgraphic/cipher-token CLI', () => {
           .spyOn(console, 'log')
           .mockImplementationOnce(jest.fn());
 
-        await runPrompt({});
+        await runPrompt({ mode: 'symmetric' });
 
         expect(mockInquirerSelect).toHaveBeenCalledTimes(1);
         expect(mockInquirerPassword).toHaveBeenCalledTimes(1);
@@ -104,6 +163,7 @@ describe('@mgraphic/cipher-token CLI', () => {
           .mockImplementationOnce(jest.fn());
 
         await runPrompt({
+          mode: 'symmetric',
           key: 'secret key',
           cipherAlgorithm: 'aes-128-gcm',
           hashAlgorithm: 'sha512',
@@ -141,6 +201,7 @@ describe('@mgraphic/cipher-token CLI', () => {
           .mockImplementationOnce(jest.fn());
 
         await runPrompt({
+          mode: 'symmetric',
           key: 'secret key',
           cipherAlgorithm: 'aes-128-gcm',
           hashAlgorithm: 'sha512',

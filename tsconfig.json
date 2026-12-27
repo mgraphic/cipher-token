@@ -12,6 +12,6 @@
     "noEmit": true,
     "outDir": "dist"
   },
-  "include": ["src", "test/__mocks__"],
+  "include": ["src", "test", "e2e.ts"],
   "exclude": ["node_modules"]
 }

@@ -8,7 +8,7 @@
 
 > **CipherEncryptionObject** = `object`
 
-Defined in: [model.ts:22](https://github.com/mgraphic/cipher-token/blob/2f4dfcb531fd02694f60801c83da26160ecba2a4/src/model.ts#L22)
+Defined in: [model.ts:18](https://github.com/mgraphic/cipher-token/blob/0f0cd01f9ae02fe9e751455b3365b229d60abae9/src/model.ts#L18)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Defined in: [model.ts:22](https://github.com/mgraphic/cipher-token/blob/2f4dfcb5
 
 > **encrypted**: `string`
 
-Defined in: [model.ts:23](https://github.com/mgraphic/cipher-token/blob/2f4dfcb531fd02694f60801c83da26160ecba2a4/src/model.ts#L23)
+Defined in: [model.ts:19](https://github.com/mgraphic/cipher-token/blob/0f0cd01f9ae02fe9e751455b3365b229d60abae9/src/model.ts#L19)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [model.ts:23](https://github.com/mgraphic/cipher-token/blob/2f4dfcb5
 
 > **salt**: `string`
 
-Defined in: [model.ts:24](https://github.com/mgraphic/cipher-token/blob/2f4dfcb531fd02694f60801c83da26160ecba2a4/src/model.ts#L24)
+Defined in: [model.ts:20](https://github.com/mgraphic/cipher-token/blob/0f0cd01f9ae02fe9e751455b3365b229d60abae9/src/model.ts#L20)
 
 ***
 
@@ -32,4 +32,4 @@ Defined in: [model.ts:24](https://github.com/mgraphic/cipher-token/blob/2f4dfcb5
 
 > **tag**: `string`
 
-Defined in: [model.ts:25](https://github.com/mgraphic/cipher-token/blob/2f4dfcb531fd02694f60801c83da26160ecba2a4/src/model.ts#L25)
+Defined in: [model.ts:21](https://github.com/mgraphic/cipher-token/blob/0f0cd01f9ae02fe9e751455b3365b229d60abae9/src/model.ts#L21)

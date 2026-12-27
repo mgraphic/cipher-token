@@ -1,7 +1,10 @@
 const {
   getCipherToken,
   getDecipherToken,
+  generateHybridKeyPair,
   generateRandomString,
+  hybridTokenize,
+  hybridUntokenize,
 } = require('@mgraphic/cipher-token');
 
 const cformatReset = '\x1b[0m';
@@ -13,11 +16,33 @@ const cformatComment = `\x1b[90m%s${cformatReset}`;
 const demo = async () => {
   console.log(cformatDescription, 'START DEMO\n');
 
+  // Hybrid public-key encryption:
+  await (async () => {
+    console.log(
+      cformatTitle,
+      'Encryption and decryption using a hybrid key pair:',
+    );
+    const { publicKey, privateKey } = await generateHybridKeyPair();
+
+    console.log(cformatComment, '## Encrypted Text');
+    const token = await hybridTokenize(
+      'Secret Text encrypted with a hybrid key pair',
+      publicKey,
+    );
+    console.log(cformatResult, 'Token', ': ', token);
+
+    console.log(cformatComment, '## Decrypted Text');
+    const decrypted = await hybridUntokenize(token, privateKey);
+    console.log(cformatResult, 'Decrypted', ': ', decrypted);
+
+    console.log('\n');
+  })();
+
   // Key by string demo:
   await (async () => {
     console.log(
       cformatTitle,
-      'Encryption & decryption of the string "Secret Text encrypted by a string key" by using a secret key from a string value:'
+      'Encryption & decryption of the string "Secret Text encrypted by a string key" by using a secret key from a string value:',
     );
 
     //   Encrypt:
@@ -41,7 +66,7 @@ const demo = async () => {
   await (async () => {
     console.log(
       cformatTitle,
-      'Encryption & decryption of the string "Secret Text encrypted by a file key" by using a secret key from a file:'
+      'Encryption & decryption of the string "Secret Text encrypted by a file key" by using a secret key from a file:',
     );
 
     //   Encrypt:
@@ -65,7 +90,7 @@ const demo = async () => {
   await (async () => {
     console.log(
       cformatTitle,
-      'Encryption & decryption of the string "Secret Text encrypted by a buffer key" by using a secret key from a buffer:'
+      'Encryption & decryption of the string "Secret Text encrypted by a buffer key" by using a secret key from a buffer:',
     );
 
     //   Encrypt:
@@ -89,7 +114,7 @@ const demo = async () => {
   await (async () => {
     console.log(
       cformatTitle,
-      'Encryption & decryption of the string "Secret Text encrypted by a random bytes key" by using a secret key from a random bytes:'
+      'Encryption & decryption of the string "Secret Text encrypted by a random bytes key" by using a secret key from a random bytes:',
     );
 
     //   Encrypt:
@@ -98,7 +123,7 @@ const demo = async () => {
     const cipherToken = getCipherToken();
     cipherToken.keyFromString(key);
     const token = cipherToken.tokenize(
-      'Secret Text encrypted by a random bytes key'
+      'Secret Text encrypted by a random bytes key',
     );
     console.log(cformatResult, 'Token', ': ', token);
 
@@ -116,7 +141,7 @@ const demo = async () => {
   await (async () => {
     console.log(
       cformatTitle,
-      'Encryption & decryption of the string "Secret Text encrypted by a combo key" by using a secret key from a filem buffer, and string value:'
+      'Encryption & decryption of the string "Secret Text encrypted by a combo key" by using a secret key from a filem buffer, and string value:',
     );
 
     //   Encrypt:

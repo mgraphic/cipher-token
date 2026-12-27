@@ -20,8 +20,8 @@ export class DecipherToken extends AbstractBaseClass {
     try {
       cipherEncryptionObject = JSON.parse(
         Buffer.from(token, this.config.tokenEncoding).toString(
-          this.config.textEncoding
-        )
+          this.config.textEncoding,
+        ),
       );
       /* eslint-disable-next-line @typescript-eslint/no-unused-vars */
     } catch (_: unknown) {
@@ -62,14 +62,14 @@ export class DecipherToken extends AbstractBaseClass {
     const decipher: DecipherGCM = createDecipheriv(
       this.config.cipherAlgorithm,
       key!,
-      cipherObject.salt
+      cipherObject.salt,
     );
 
     decipher.setAuthTag(Buffer.from(cipherObject.tag, this.config.tagEncoding));
 
     return Buffer.concat([
       decipher.update(
-        Buffer.from(cipherObject.encrypted, this.config.encryptionEncoding)
+        Buffer.from(cipherObject.encrypted, this.config.encryptionEncoding),
       ),
       decipher.final(),
     ]).toString(this.config.textEncoding);

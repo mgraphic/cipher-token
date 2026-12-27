@@ -8,4 +8,4 @@
 
 > **CipherKey** = `CryptoCipherKey`
 
-Defined in: [model.ts:28](https://github.com/mgraphic/cipher-token/blob/2f4dfcb531fd02694f60801c83da26160ecba2a4/src/model.ts#L28)
+Defined in: [model.ts:24](https://github.com/mgraphic/cipher-token/blob/0f0cd01f9ae02fe9e751455b3365b229d60abae9/src/model.ts#L24)

@@ -1,101 +1,57 @@
 import { input, password, select } from '@inquirer/prompts';
 import { lt } from './node-check';
-import { createCipherTokenConfigObject } from './config';
-import { generateRandomString, getCipherToken, getDecipherToken } from '..';
+import { CliFlags, CliOperation, getMode, runOperation } from './operations';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function runPrompt(flags: any): Promise<void> {
+export async function runPrompt(flags: CliFlags = {}): Promise<void> {
   if (lt('18')) {
-    /* istanbul ignore next */
     console.error(
-      'Please use Node.js 18.x or higher to run this part of the cli.'
+      'Please use Node.js 18.x or higher to run this part of the cli.',
     );
     return process.exit(1);
   }
 
-  const answer = await select({
-    message: 'Select a task to run',
+  const mode = getMode(flags);
+  const operation = await select<CliOperation>({
+    message: `Select a task to run (${mode} mode)`,
     choices: [
+      { name: 'Tokenize a value', value: 'tokenize' },
+      { name: 'Untokenize a value', value: 'untokenize' },
       {
-        name: 'Tokenize a value',
-        value: 'tokenize',
-        description: 'Tokenize plain text to a cipher token',
-      },
-      {
-        name: 'Untokenize a value',
-        value: 'untokenize',
-        description: 'Untokenize a cipher token to plain text',
-      },
-      {
-        name: 'Generate a random string',
+        name:
+          mode === 'hybrid'
+            ? 'Generate a key pair'
+            : 'Generate a random string',
         value: 'generate',
-        description: 'Generate a random string to be used as a secret key',
       },
     ],
   });
-
-  if (answer === 'tokenize') {
-    try {
-      const tokenizer = getCipherToken(createCipherTokenConfigObject(flags));
-
-      if (!flags.key) {
-        const key = await password({
-          message: 'Enter the key',
-        });
-        tokenizer.keyFromString(key);
-      } else {
-        tokenizer.keyFromString(flags.key);
-      }
-
-      const plainText = await input({
-        message: 'Enter the plain text to tokenize',
+  const operationFlags = { ...flags };
+  if (mode === 'hybrid') {
+    if (operation !== 'untokenize' && !operationFlags.publicKey) {
+      operationFlags.publicKey = await input({
+        message: 'Public key file',
         required: true,
       });
-
-      console.log(tokenizer.tokenize(plainText));
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (e: any) {
-      /* istanbul ignore next */
-      console.error(e.message || e);
     }
-
-    return;
-  }
-
-  if (answer === 'untokenize') {
-    try {
-      const untokenizer = getDecipherToken(
-        createCipherTokenConfigObject(flags)
-      );
-
-      if (!flags.key) {
-        const key = await password({
-          message: 'Enter the key',
-        });
-        untokenizer.keyFromString(key);
-      } else {
-        untokenizer.keyFromString(flags.key);
-      }
-
-      const plainText = await input({
-        message: 'Enter the token to decipher',
+    if (operation !== 'tokenize' && !operationFlags.privateKey) {
+      operationFlags.privateKey = await input({
+        message: 'Private key file',
         required: true,
       });
-
-      console.log(untokenizer.untokenize(plainText));
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (e: any) {
-      /* istanbul ignore next */
-      console.error(e.message || e);
     }
-
-    return;
+  } else if (operation !== 'generate' && !operationFlags.key) {
+    operationFlags.key = await password({ message: 'Enter the key' });
   }
 
-  if (answer === 'generate') {
-    console.log(generateRandomString(flags.byteSize));
-    return;
-  }
+  const value =
+    operation === 'generate'
+      ? undefined
+      : await input({
+          message:
+            operation === 'tokenize'
+              ? 'Enter the plain text to tokenize'
+              : 'Enter the token to decipher',
+          required: true,
+        });
+  console.log(await runOperation(operation, operationFlags, value));
 }

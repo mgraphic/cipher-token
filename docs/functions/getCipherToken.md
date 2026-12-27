@@ -8,7 +8,7 @@
 
 > **getCipherToken**(`newConfig?`): [`CipherToken`](../classes/CipherToken.md)
 
-Defined in: [functions.ts:11](https://github.com/mgraphic/cipher-token/blob/2f4dfcb531fd02694f60801c83da26160ecba2a4/src/functions.ts#L11)
+Defined in: [functions.ts:11](https://github.com/mgraphic/cipher-token/blob/0f0cd01f9ae02fe9e751455b3365b229d60abae9/src/functions.ts#L11)
 
 Get cipher token class
 

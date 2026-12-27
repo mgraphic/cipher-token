@@ -13,11 +13,7 @@ type TypedArray =
   | Uint8ClampedArray;
 
 export type CipherDataType =
-  | string
-  | BinaryLike
-  | Buffer
-  | DataView
-  | TypedArray;
+  string | BinaryLike | Buffer | DataView | TypedArray;
 
 export type CipherEncryptionObject = {
   encrypted: string;

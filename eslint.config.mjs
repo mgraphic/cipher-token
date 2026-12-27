@@ -5,21 +5,14 @@ import tseslint from 'typescript-eslint';
 export default [
   { files: ['**/*.{js,mjs,cjs,ts}'] },
   {
-    ignores: [
-      '.github',
-      'bin',
-      'demo',
-      'test',
-      'dist',
-      'docs',
-      'coverage',
-      'node_modules',
-      'tsup.config.mjs',
-      'eslint.config.mjs',
-      'release.config.mjs',
-    ],
+    ignores: ['.github', 'bin', 'dist', 'docs', 'coverage', 'node_modules'],
   },
-  { languageOptions: { globals: globals.browser } },
+  { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
+  { files: ['test/**/*.ts'], languageOptions: { globals: globals.jest } },
+  {
+    files: ['**/*.cjs', 'demo/**/*.js'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
 ];

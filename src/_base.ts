@@ -63,7 +63,6 @@ export abstract class AbstractBaseClass {
    * @memberof AbstractBaseClass
    */
   async keyFromFile(fileName: string): Promise<CipherKey> {
-    /* eslint-disable-next-line @typescript-eslint/no-require-imports */
     const rs = createReadStream(fileName);
     const hash = createHash(this.config.hashAlgorithm);
 

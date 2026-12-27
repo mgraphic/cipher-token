@@ -7,13 +7,14 @@ jest.mock('@inquirer/prompts', () => ({
 }));
 
 jest.mock('cleye', () => {
-  const actualModule = jest.requireActual('cleye');
+  const actualModule = jest.requireActual('cleye') as object;
   return {
     ...actualModule,
     cli: mockCli,
   };
 });
 
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { main } from '../src/cli/main';
 import * as prompt from '../src/cli/prompt';
 
@@ -24,54 +25,54 @@ describe('@mgraphic/cipher-token CLI', () => {
         jest.clearAllMocks();
       });
 
-      it('should run prompt', () => {
+      it('should run prompt', async () => {
         mockCli.mockReturnValue({ command: 'prompt' });
 
         const spy = jest
           .spyOn(prompt, 'runPrompt')
-          .mockImplementationOnce(jest.fn());
+          .mockImplementationOnce(async () => {});
 
-        main();
+        await main();
 
         expect(spy).toHaveBeenCalled();
       });
 
-      it('should generate a random 32 bit string', () => {
+      it('should generate a random 32 bit string', async () => {
         mockCli.mockReturnValue({
           command: 'generate',
-          flags: { byteSize: undefined },
+          flags: { mode: 'symmetric', byteSize: undefined },
         });
 
         const spy = jest
           .spyOn(console, 'log')
           .mockImplementationOnce(jest.fn());
 
-        main();
+        await main();
 
         expect(spy).toHaveBeenCalledWith(expect.any(String));
         expect(spy.mock.calls[0][0]).toMatch(/^[a-z0-9]{64}$/);
       });
 
-      it('should generate a random 8 bit string', () => {
+      it('should generate a random 8 bit string', async () => {
         mockCli.mockReturnValue({
           command: 'generate',
-          flags: { byteSize: 8 },
+          flags: { mode: 'symmetric', byteSize: 8 },
         });
 
         const spy = jest
           .spyOn(console, 'log')
           .mockImplementationOnce(jest.fn());
 
-        main();
+        await main();
 
         expect(spy).toHaveBeenCalledWith(expect.any(String));
         expect(spy.mock.calls[0][0]).toMatch(/^[a-z0-9]{16}$/);
       });
 
-      it('should tokenize a plain text string with default settings', () => {
+      it('should tokenize a plain text string with default settings', async () => {
         mockCli.mockReturnValue({
           command: 'tokenize',
-          flags: { key: 'secret key' },
+          flags: { mode: 'symmetric', key: 'secret key' },
           _: { plainText: 'This is a deciphered text string' },
         });
 
@@ -79,16 +80,16 @@ describe('@mgraphic/cipher-token CLI', () => {
           .spyOn(console, 'log')
           .mockImplementationOnce(jest.fn());
 
-        main();
+        await main();
 
         expect(spy).toHaveBeenCalledWith(expect.any(String));
         expect(spy.mock.calls[0][0]).toMatch(/^[A-Za-z0-9+=/]{196}$/);
       });
 
-      it('should decipher a token string with default settings', () => {
+      it('should decipher a token string with default settings', async () => {
         mockCli.mockReturnValue({
           command: 'untokenize',
-          flags: { key: 'secret key' },
+          flags: { mode: 'symmetric', key: 'secret key' },
           _: {
             token:
               'eyJlbmNyeXB0ZWQiOiI3MTdiNzY3MWQyZjU3YzAz' +
@@ -103,7 +104,7 @@ describe('@mgraphic/cipher-token CLI', () => {
           .spyOn(console, 'log')
           .mockImplementationOnce(jest.fn());
 
-        main();
+        await main();
 
         expect(spy).toHaveBeenCalledWith(expect.any(String));
         expect(spy.mock.calls[0][0]).toEqual(
@@ -111,10 +112,11 @@ describe('@mgraphic/cipher-token CLI', () => {
         );
       });
 
-      it('should tokenize a plain text string with custom settings', () => {
+      it('should tokenize a plain text string with custom settings', async () => {
         mockCli.mockReturnValue({
           command: 'tokenize',
           flags: {
+            mode: 'symmetric',
             key: 'secret key',
             cipherAlgorithm: 'aes-128-gcm',
             hashAlgorithm: 'sha512',
@@ -133,16 +135,17 @@ describe('@mgraphic/cipher-token CLI', () => {
           .spyOn(console, 'log')
           .mockImplementationOnce(jest.fn());
 
-        main();
+        await main();
 
         expect(spy).toHaveBeenCalledWith(expect.any(String));
         expect(spy.mock.calls[0][0]).toMatch(/^[a-z0-9]{254}$/);
       });
 
-      it('should decipher a token string with custom settings', () => {
+      it('should decipher a token string with custom settings', async () => {
         mockCli.mockReturnValue({
           command: 'untokenize',
           flags: {
+            mode: 'symmetric',
             key: 'secret key',
             cipherAlgorithm: 'aes-128-gcm',
             hashAlgorithm: 'sha512',
@@ -170,7 +173,7 @@ describe('@mgraphic/cipher-token CLI', () => {
           .spyOn(console, 'log')
           .mockImplementationOnce(jest.fn());
 
-        main();
+        await main();
 
         expect(spy).toHaveBeenCalledWith(expect.any(String));
         expect(spy.mock.calls[0][0]).toEqual(
@@ -178,46 +181,22 @@ describe('@mgraphic/cipher-token CLI', () => {
         );
       });
 
-      it('tokenize command should throw an error if no key is provided', () => {
+      it('tokenize command should throw an error if no key is provided', async () => {
         mockCli.mockReturnValue({
           command: 'tokenize',
-          flags: { key: undefined },
+          flags: { mode: 'symmetric', key: undefined },
           _: { plainText: '' },
         });
-        const mockExit = jest
-          .spyOn(process, 'exit')
-          .mockReturnValueOnce(undefined as never);
-
-        const spy = jest
-          .spyOn(console, 'error')
-          .mockImplementationOnce(jest.fn());
-
-        main();
-
-        expect(spy.mock.calls[0][0]).toEqual(
-          'The required key was not provided, please pass in a key as a --key flag',
-        );
+        await expect(main()).rejects.toThrow('The --key flag is required');
       });
 
-      it('untokenize command should throw an error if no key is provided', () => {
+      it('untokenize command should throw an error if no key is provided', async () => {
         mockCli.mockReturnValue({
           command: 'untokenize',
-          flags: { key: undefined },
+          flags: { mode: 'symmetric', key: undefined },
           _: { plainText: '' },
         });
-        const mockExit = jest
-          .spyOn(process, 'exit')
-          .mockReturnValueOnce(undefined as never);
-
-        const spy = jest
-          .spyOn(console, 'error')
-          .mockImplementationOnce(jest.fn());
-
-        main();
-
-        expect(spy.mock.calls[0][0]).toEqual(
-          'The required key was not provided, please pass in a key as a --key flag',
-        );
+        await expect(main()).rejects.toThrow('The --key flag is required');
       });
     });
   });

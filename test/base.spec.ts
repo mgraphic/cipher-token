@@ -29,7 +29,7 @@ describe('AbstractBaseClass', () => {
 
   it('should generate key from buffer', () => {
     const key = abstractBaseClass.keyFromBuffer(
-      Buffer.from('00112233445566778899aabbccddeeff')
+      Buffer.from('00112233445566778899aabbccddeeff'),
     );
     expect(key).toBeDefined();
     expect(key).toHaveLength(32);
@@ -39,7 +39,7 @@ describe('AbstractBaseClass', () => {
 
   it('should generate key from string', () => {
     const key = abstractBaseClass.keyFromString(
-      '00112233445566778899aabbccddeeff'
+      '00112233445566778899aabbccddeeff',
     );
     expect(key).toBeDefined();
     expect(key).toHaveLength(32);

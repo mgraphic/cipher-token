@@ -19,7 +19,7 @@ export class CipherToken extends AbstractBaseClass {
 
     return Buffer.from(
       cipherEncryptionObject,
-      this.config.textEncoding
+      this.config.textEncoding,
     ).toString(this.config.tokenEncoding);
   }
 
@@ -37,12 +37,12 @@ export class CipherToken extends AbstractBaseClass {
     }
 
     const salt = randomBytes(this.config.saltByteSize).toString(
-      this.config.saltEncoding
+      this.config.saltEncoding,
     );
     const cipher: CipherGCM = createCipheriv(
       this.config.cipherAlgorithm,
       key,
-      salt
+      salt,
     );
     const encrypted = Buffer.concat([
       cipher.update(Buffer.from(data, this.config.textEncoding)),
